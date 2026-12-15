@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long-Tail Radar — Discover Solana's next tokens, with a safety check first</title>
+<meta name="description" content="Long-Tail Radar finds trending and brand-new Solana tokens using CoinGecko onchain data, and gives every token a plain-language safety read before you swap.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" id="brandHome" aria-label="Long-Tail Radar home">
+      <span class="brand-mark">📡</span>
+      <span class="brand-text"><strong>Long-Tail Radar</strong><small>Solana · powered by CoinGecko</small></span>
+    </a>
+    <form class="search" id="searchForm" role="search">
+      <input id="searchInput" type="text" placeholder="Paste a Solana token address, or search a name / symbol…" autocomplete="off" spellcheck="false" aria-label="Search token by address, name or symbol">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    <div class="topbar-right">
+      <span class="api-dot" id="apiDot" title="CoinGecko API status">● <span id="apiStatus">connecting…</span></span>
+      <button class="btn btn-ghost" id="watchlistBtn" type="button">⭐ Watchlist <span id="watchCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <h1>Find the next Solana token <em>before</em> the crowd — and check it before you swap.</h1>
+    <p class="hero-sub">Long-Tail Radar scans Solana's trending and brand-new pools with live CoinGecko onchain data, then gives every token a plain-language safety read: how old the pool is, how deep the liquidity is, and whether buyers or sellers are winning today.</p>
+    <div class="hero-stats" id="heroStats">
+      <div class="stat"><strong id="statTrending">–</strong><span>trending pools tracked</span></div>
+      <div class="stat"><strong id="statNew">–</strong><span>new pools in the last hour</span></div>
+      <div class="stat"><strong id="statUpdated">–</strong><span>last updated</span></div>
+    </div>
+    <p class="hero-note">No wallet needed. No sign-up. Data refreshes automatically every 60 seconds.</p>
+  </section>
+
+  <!-- Controls -->
+  <section class="controls" id="controls">
+    <div class="tabs" role="tablist" aria-label="Token lists">
+      <button class="tab active" data-view="trending" role="tab" aria-selected="true">🔥 Trending</button>
+      <button class="tab" data-view="new" role="tab" aria-selected="false">🆕 New pools</button>
+      <button class="tab" data-view="top" role="tab" aria-selected="false">📈 Top volume 24h</button>
+      <button class="tab" data-view="watchlist" role="tab" aria-selected="false">⭐ Watchlist</button>
+    </div>
+    <div class="filters">
+      <label>Min liquidity
+        <select id="minLiq">
+          <option value="0">Any</option>
+          <option value="1000">$1k</option>
+          <option value="10000" selected>$10k</option>
+          <option value="50000">$50k</option>
+          <option value="100000">$100k</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="sortBy">
+          <option value="h24change">24h change</option>
+          <option value="volume">24h volume</option>
+          <option value="liquidity">Liquidity</option>
+          <option value="age">Newest pool</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost" id="refreshBtn" type="button">↻ Refresh</button>
+    </div>
+  </section>
+
+  <!-- Error / status banner -->
+  <div class="banner hidden" id="banner" role="alert"></div>
+
+  <!-- List view -->
+  <section id="listView" aria-live="polite">
+    <div class="list-head">
+      <h2 id="listTitle">🔥 Trending on Solana</h2>
+      <span class="list-meta" id="listMeta"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="skeleton" id="loadingState">
+      <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+    </div>
+    <div class="empty hidden" id="emptyState">
+      <p class="empty-title">Nothing matches those filters.</p>
+      <p>Try lowering the minimum liquidity, or switch to another tab.</p>
+    </div>
+    <p class="attrib">Pool data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · Prices in USD · Updated live from the CoinGecko onchain API.</p>
+  </section>
+
+  <!-- Token detail view -->
+  <section id="detailView" class="hidden" aria-live="polite">
+    <button class="btn btn-ghost" id="backBtn" type="button">← Back to lists</button>
+    <div id="detail"></div>
+    <p class="attrib">Token &amp; pool data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · Chart: CoinGecko onchain OHLCV · Not financial advice.</p>
+  </section>
+
+  <!-- How the verdict works -->
+  <section class="explain" id="howItWorks">
+    <h2>How the safety read works</h2>
+    <p>Every token gets a verdict computed in your browser from live CoinGecko onchain data — nothing is invented, and the rule behind each verdict is shown next to it:</p>
+    <ul class="verdict-rules">
+      <li><span class="pill pill-hot">HEATING UP</span> Pool is older than a day, buys beat sells in the last 24h <em>and</em> liquidity is over $50k. Momentum with enough depth to exit.</li>
+      <li><span class="pill pill-fresh">FRESH &amp; THIN</span> Pool is under 24 hours old <em>or</em> liquidity is under $10k. Real, but easy to move — and easy to get stuck in.</li>
+      <li><span class="pill pill-cool">COOLING OFF</span> Price is down over 24h <em>and</em> sells beat buys. The crowd is leaving, not arriving.</li>
+      <li><span class="pill pill-steady">ESTABLISHED</span> Liquidity over $500k and pool older than 30 days. Boring is a feature.</li>
+      <li><span class="pill pill-watch">WATCH</span> None of the above fits cleanly — read the numbers below before deciding.</li>
+    </ul>
+    <p class="explain-note"><strong>What we can't check yet:</strong> mint / freeze authority and top-holder concentration need CoinGecko's Analyst-plan security endpoints, which the free keyless API doesn't expose. We show that as "not available" instead of guessing. Never swap more than you can afford to lose — a green verdict is not a buy signal.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <p><strong>Long-Tail Radar</strong> — a Superteam Earn "Long Tail: Consumer Apps" hackathon entry. Built Dec 2026.</p>
+    <p>Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> (CoinGecko onchain API, keyless public endpoints). Solana onchain data: prices, pools, trades &amp; OHLCV for the Solana network. This app is not affiliated with CoinGecko or Solana. Nothing here is financial advice.</p>
+    <p><a href="https://github.com/" target="_blank" rel="noopener">GitHub repo</a> · <a href="#howItWorks">How the safety read works</a></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
