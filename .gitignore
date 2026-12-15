@@ -1,0 +1,10 @@
+.env
+.DS_Store
+node_modules/
+docs/check*.png
+docs/concat.txt
+docs/mix*.wav
+docs/seg*.mp4
+docs/tts/
+docs/frames/
+docs/video-only.mp4
